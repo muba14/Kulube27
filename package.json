@@ -1,0 +1,51 @@
+{
+ "name": "kulube27",
+ "productName": "Kulübe 27",
+ "version": "1.2.0",
+ "description": "2026-27 kadrolu futbol menajerlik oyunu",
+ "author": "muba14",
+ "main": "main.js",
+ "private": true,
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ },
+ "build": {
+  "appId": "com.muba14.kulube27",
+  "productName": "Kulübe 27",
+  "electronLanguages": [
+   "tr",
+   "en-US"
+  ],
+  "files": [
+   "main.js",
+   "preload.js",
+   "icon.png",
+   "app/**/*"
+  ],
+  "directories": {
+   "output": "cikti"
+  },
+  "compression": "normal",
+  "win": {
+   "target": [
+    {
+     "target": "portable",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "icon.ico"
+  },
+  "portable": {
+   "artifactName": "Kulube27.exe",
+   "unpackDirName": "kulube27"
+  },
+  "publish": null
+ },
+ "scripts": {
+  "start": "electron .",
+  "dist": "electron-builder --win portable --x64 --publish never"
+ }
+}
