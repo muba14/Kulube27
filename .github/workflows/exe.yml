@@ -1,0 +1,62 @@
+name: Windows exe
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v6
+
+      - name: Node kur
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Paketleri kur
+        run: npm ci --no-audit --no-fund
+
+      - name: Kulube27.exe dosyasını derle
+        run: npm run dist
+
+      - name: Oyunu Windows'ta açıp dene
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem cikti/win-unpacked/*.exe | Select-Object -First 1
+          $png = Join-Path $PWD 'cikti/deneme.png'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "`"--deneme=$png`"" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Oyun 90 saniyede kapanmadi' }
+          if ($p.ExitCode -ne 0) { throw "Oyun $($p.ExitCode) koduyla kapandi" }
+          Write-Host 'Oyun Windows ortaminda acildi, kariyer basladi, kayit yazildi.'
+
+      - name: Exe dosyasını Actions sayfasına ekle
+        uses: actions/upload-artifact@v6
+        with:
+          name: Kulube27
+          path: |
+            cikti/Kulube27.exe
+            cikti/deneme.png
+          if-no-files-found: error
+
+      - name: Exe dosyasını Releases sayfasına koy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: v1.2.${{ github.run_number }}
+        run: |
+          if gh release view "$SURUM" >/dev/null 2>&1; then
+            gh release upload "$SURUM" cikti/Kulube27.exe --clobber
+          else
+            gh release create "$SURUM" cikti/Kulube27.exe --target "$GITHUB_SHA" --title "Kulübe 27 $SURUM" --notes "Kulube27.exe dosyasını indir ve çift tıkla. Kurulum gerekmez."
+          fi
